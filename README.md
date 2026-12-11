@@ -167,6 +167,69 @@ index=ssh_lab sourcetype="json"
 ```
 <img width="1920" height="892" alt="7" src="https://github.com/user-attachments/assets/66ec80ca-13cb-4616-9e55-66426f02e39a" />
 
+## 🎯 Objective 3: HTTP LOG ANALYSIS
+
+In this lab, you will:
+- Learn how to ingest and analyze HTTP logs using Splunk.
+- Detect client errors, server errors, and suspicious web activity.
+- Identify large file transfers and suspicious URI access attempts.
+
+---
+
+## 🖥️ Lab Setup
+
+- ✅ **Splunk**: Already installed and accessible.
+- ✅ **Data Source**: JSON-formatted Zeek-style HTTP logs.
+- 🌐 **Log File**: Download and upload to Splunk using the steps below.
+
+---
+
+## ⚙️ Steps to Upload HTTP Log into Splunk
+
+1. Go to Splunk Web → **Settings > Add Data**.
+2. Choose **Upload** and select `synthetic_zeek_http.json`.
+3. Set Source type: `json` or create a new one `zeek:http`.
+4. Index: Choose `main` or create a new index like `http_lab`.
+5. Finish the upload and confirm indexing.
+
+---
+
+## 🔍 Lab Tasks
+
+Use SPL queries to complete the following analysis:
+
+### ✅ Task 1: Find the top 10 endpoints generating web traffic
+```spl
+index=http_lab sourcetype="json"
+| stats count by "id.orig_h"
+| sort -count
+| head 10
+```
+<img width="1920" height="892" alt="1" src="https://github.com/user-attachments/assets/59e927ce-325e-4f53-b0da-8af6618332a9" />
+
+### ✅Task 2: Count the number of server errors (5xx) observed
+```spl
+index=http_lab sourcetype="json" status_code>=500 status_code<600
+| stats count as server_errors
+```
+<img width="1920" height="892" alt="2" src="https://github.com/user-attachments/assets/da87398a-d8a6-439c-9037-2e87f3c5e16b" />
+
+### ✅Task 3: Identify User-Agents associated with possible scripted attacks
+```spl
+index=http_lab sourcetype="json" user_agent IN ("sqlmap/1.5.1", "curl/7.68.0", "python-requests/2.25.1", "botnet-checker/1.0")
+| stats count by user_agent
+```
+<img width="1920" height="892" alt="3" src="https://github.com/user-attachments/assets/79f6c0f7-a9f7-4246-a127-dcf7f0ad3bd8" />
+
+### ✅Task 4: Find large file transfers (greater than 500 KB)
+```spl
+index=http_lab sourcetype="json" resp_body_len>500000
+| table ts "id.orig_h" "id.resp_h" uri resp_body_len
+| sort -resp_body_len
+```
+
+<img width="1920" height="892" alt="4" src="https://github.com/user-attachments/assets/a40cf8dd-62dc-4c91-a198-57ab758a5724" />
+
 
 
 
