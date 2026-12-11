@@ -1,5 +1,5 @@
 # SIEM-WITH-SPLUNK
-## 🎯 Objective
+## 🎯 Objective 1 : DNS LOG ANALYSIS
 
 In this lab, we will:
 - Learn how to ingest and analyze DNS logs in Splunk.
@@ -107,6 +107,69 @@ Example:
 A computer asks for the canonical hostname behind an alias.
 
 Example:
-
 `www.example.com` → `example.com`
+
+## 🎯 Objective 2: SSH LOG ANALYSIS
+
+---
+
+## 🎯 Objective
+
+In this lab, we will:
+- Learn how to ingest and analyze SSH logs using Splunk.
+- Detect failed and successful SSH authentication attempts.
+- Identify unusual SSH activity that may indicate brute force or unauthorized access.
+
+---
+
+## 🖥️ Lab Setup
+
+- ✅ **Splunk**: Already installed and accessible.
+- ✅ **Data Source**: JSON-formatted Zeek-style SSH logs.
+- 🌐 **Log File**: Download and upload to Splunk using the steps below.
+
+---
+
+## ⚙️ Steps to Upload SSH Log into Splunk
+
+1. Go to Splunk Web → **Settings > Add Data**.
+2. Choose **Upload** and select `synthetic_zeek_ssh.json`.
+3. Set Source type: `json` or create a new one `zeek:ssh`.
+4. Index: Choose `main` or create a new index like `ssh_lab`.
+5. Finish the upload and confirm indexing.
+
+---
+
+## 🔍 Lab Tasks
+
+Use SPL queries to complete the following analysis:
+
+### ✅Task 1: List the top 10 endpoints with failed SSH login attempts
+```spl
+index=ssh_lab sourcetype="json" auth_success=false
+| stats count by "id.orig_h"
+| sort -count
+| head 10 (first 10 ip addresses)
+```
+<img width="1920" height="892" alt="5" src="https://github.com/user-attachments/assets/6e5ccabd-ebd7-44cc-b5f7-243d723207d5" />
+
+### ✅Task 2: Find the number of total SSH connections
+```spl
+index=ssh_lab sourcetype="json"
+| stats count as total_ssh_connections
+```
+<img width="1920" height="892" alt="6" src="https://github.com/user-attachments/assets/e98fde01-6eca-4a07-a799-7b071968692d" />
+
+### ✅Task 3: Count all event types (successful, failed, no-auth, multiple-failed) seen in the logs
+```spl
+index=ssh_lab sourcetype="json"
+| stats count by event_type
+```
+<img width="1920" height="892" alt="7" src="https://github.com/user-attachments/assets/66ec80ca-13cb-4616-9e55-66426f02e39a" />
+
+
+
+
+
+
 
